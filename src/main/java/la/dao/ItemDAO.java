@@ -49,7 +49,7 @@ public class ItemDAO {
 			return list;
 		} catch (SQLException e) {
 			e.printStackTrace();
-			throw new DAOException("レコードの取得に失敗しました。");
+			throw new DAOException("レコードの取得に失敗しました。"); //例外のコンストラクタ
 		}
 	}
 }

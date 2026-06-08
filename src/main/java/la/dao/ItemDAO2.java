@@ -42,6 +42,7 @@ public class ItemDAO2 {
 				int code = rs.getInt("code");
 				String name = rs.getString("name");
 				int price = rs.getInt("price");
+				
 				ItemBean bean = new ItemBean(code, name, price);
 				list.add(bean);
 			}
@@ -74,6 +75,7 @@ public class ItemDAO2 {
 				int code = rs.getInt("code");
 				String name = rs.getString("name");
 				int price = rs.getInt("price");
+				
 				ItemBean bean = new ItemBean(code, name, price);
 				list.add(bean);
 			}
@@ -105,16 +107,116 @@ public class ItemDAO2 {
 		} 
 	}
 
-	public List<ItemBean> findByPrice(int lePrice) throws DAOException {
+	public List<ItemBean> findByPrice(String itemName, int minPrice, int maxPrice) throws DAOException {
 		// SQL文の作成
-		String sql = "SELECT * FROM item WHERE price <= ?";
+		String sql = "";
+//		if (maxPrice == 0) {
+//			sql = "SELECT * FROM item WHERE price >= ?";
+//		} else if (minPrice == 0) {
+//			sql = "SELECT * FROM item WHERE price <= ?";
+//		} else {
+//			sql = "SELECT * FROM item WHERE price between ? and ?";
+//		}
+//		
+//		if (maxPrice == 0) {
+//			if (itemName == "") {
+//				sql = "SELECT * FROM item WHERE price >= ?";
+//			} else {
+//				sql = "SELECT * FROM item %?% WHERE price >= ?";
+//			}
+//		} else if (minPrice == 0) {
+//			if (itemName == "") {
+//				sql = "SELECT * FROM item WHERE price <= ?";
+//			} else {
+//				sql = "SELECT * FROM item %?% or ?% or %? WHERE price <= ?";
+//			}
+//		} else if (itemName != "" && maxPrice != 0 && minPrice != 0) {
+//			sql = "SELECT * FROM item %?% WHERE price between ? and ?";
+//		} else {
+//			sql = "SELECT * FROM item WHERE price between ? and ?";
+//		}
+		
+		if (itemName == "") {
+			if (maxPrice == 0) {
+				sql = "SELECT * FROM item WHERE price >= ?";
+			} else if (minPrice == 0) {
+				sql = "SELECT * FROM item WHERE price <= ?";
+			} else {
+				sql = "SELECT * FROM item WHERE price between ? and ?";
+			}
+		
+		} else {
+			if (maxPrice == 0) {
+				sql = "SELECT * FROM item %?% WHERE price >= ?";
+			} else if (minPrice == 0) {
+				sql = "SELECT * FROM item %?% WHERE price <= ?";
+			} else {
+				sql = "SELECT * FROM item %?% WHERE price between ? and ?";
+			}
+		}	
 		
 		try (// データベースへの接続
 			 Connection con = DriverManager.getConnection(url, user, pass);
 			 // PreparedStatementオブジェクトの取得
 			 PreparedStatement st = con.prepareStatement(sql);) {
 			// 値段のセット
-			st.setInt(1, lePrice);
+			if (itemName == "") {
+				if (maxPrice == 0) {
+					st.setInt(1, minPrice);
+				} else if (minPrice == 0) {
+					st.setInt(1, maxPrice);
+				} else {
+					st.setInt(1, minPrice);
+					st.setInt(2, maxPrice);
+				}
+			} else {
+				if (maxPrice == 0) {
+					st.setString(1, itemName);
+					st.setInt(2, minPrice);
+				} else if (minPrice == 0) {
+					st.setString(1, itemName);
+					st.setInt(2, maxPrice);
+				} else {
+					st.setString(1, itemName);
+					st.setInt(2, minPrice);
+					st.setInt(2, maxPrice);
+				}
+			}	
+			
+			
+//			if (maxPrice == 0) {
+//				if (itemName == "") {
+//					st.setInt(1, minPrice);
+//				} else {
+//					st.setString(1, itemName);
+//					st.setInt(2, minPrice);
+//				}
+//			} else if (minPrice == 0) {
+//				if (itemName == "") {
+//					st.setInt(1, maxPrice);
+//				} else {
+//					st.setString(1, itemName);
+//					st.setInt(2, maxPrice);
+//				}
+//			} else if (itemName != "" && maxPrice != 0 && minPrice != 0) {
+//				st.setString(1, itemName);
+//				st.setInt(2, maxPrice);
+//				st.setInt(3, minPrice);
+//			} else {
+//				st.setInt(1, maxPrice);
+//				st.setInt(2, minPrice);
+//			}
+			
+//			if (maxPrice == 0) {
+//				st.setInt(1, minPrice);
+//			} else if (minPrice == 0) {
+//				st.setInt(1, maxPrice);
+//			} else if (itemName != "") {
+//				st.setString(1, itemName);
+//			} else {
+//				st.setInt(1, minPrice);
+//				st.setInt(2, maxPrice);
+//			}
 			
 			try (// SQLの実行
 				 ResultSet rs = st.executeQuery();) {
@@ -124,6 +226,7 @@ public class ItemDAO2 {
 					int code = rs.getInt("code");
 					String name = rs.getString("name");
 					int price = rs.getInt("price");
+					
 					ItemBean bean = new ItemBean(code, name, price);
 					list.add(bean);
 				}
