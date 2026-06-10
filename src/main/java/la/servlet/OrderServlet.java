@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
 import la.bean.CartBean;
 import la.bean.CustomerBean;
 import la.dao.DAOException;
@@ -63,7 +62,7 @@ public class OrderServlet extends HttpServlet {
                 }
 
                 OrderDAO order = new OrderDAO();
-                int orderNumber = order.saveOrder(customer, cart);
+                int orderNumber = order.saveOrder(customer, cart); //注文確定
                 // 注文後はセッション情報をクリアする
                 session.removeAttribute("cart");
                 session.removeAttribute("customer");

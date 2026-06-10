@@ -49,7 +49,7 @@ public class OrderDAO {
         }
 
         // 顧客情報の追加SQL文
-        sql = "INSERT INTO customer VALUES(?, ?, ?, ?, ?)";
+        sql = "INSERT INTO customer VALUES(?, ?, ?, ?, ?)"; //cutomerテーブルに5つのデータをおさめる
 		
         try (// データベースへの接続
 			 Connection con = DriverManager.getConnection(url, user, pass);
