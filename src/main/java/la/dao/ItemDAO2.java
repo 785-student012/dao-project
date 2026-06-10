@@ -110,31 +110,6 @@ public class ItemDAO2 {
 	public List<ItemBean> findByPrice(String itemName, int minPrice, int maxPrice) throws DAOException {
 		// SQL文の作成
 		String sql = "";
-//		if (maxPrice == 0) {
-//			sql = "SELECT * FROM item WHERE price >= ?";
-//		} else if (minPrice == 0) {
-//			sql = "SELECT * FROM item WHERE price <= ?";
-//		} else {
-//			sql = "SELECT * FROM item WHERE price between ? and ?";
-//		}
-//		
-//		if (maxPrice == 0) {
-//			if (itemName == "") {
-//				sql = "SELECT * FROM item WHERE price >= ?";
-//			} else {
-//				sql = "SELECT * FROM item %?% WHERE price >= ?";
-//			}
-//		} else if (minPrice == 0) {
-//			if (itemName == "") {
-//				sql = "SELECT * FROM item WHERE price <= ?";
-//			} else {
-//				sql = "SELECT * FROM item %?% or ?% or %? WHERE price <= ?";
-//			}
-//		} else if (itemName != "" && maxPrice != 0 && minPrice != 0) {
-//			sql = "SELECT * FROM item %?% WHERE price between ? and ?";
-//		} else {
-//			sql = "SELECT * FROM item WHERE price between ? and ?";
-//		}
 		
 		if (itemName == "") {
 			if (maxPrice == 0) {
@@ -147,11 +122,11 @@ public class ItemDAO2 {
 		
 		} else {
 			if (maxPrice == 0) {
-				sql = "SELECT * FROM item %?% WHERE price >= ?";
+				sql = "SELECT * FROM item WHERE price >= ? and name like ?";
 			} else if (minPrice == 0) {
-				sql = "SELECT * FROM item %?% WHERE price <= ?";
+				sql = "SELECT * FROM item WHERE price <= ? and name like ?";
 			} else {
-				sql = "SELECT * FROM item %?% WHERE price between ? and ?";
+				sql = "SELECT * FROM item WHERE (price between ? and ?) and name like ?";
 			}
 		}	
 		
@@ -160,7 +135,7 @@ public class ItemDAO2 {
 			 // PreparedStatementオブジェクトの取得
 			 PreparedStatement st = con.prepareStatement(sql);) {
 			// 値段のセット
-			if (itemName == "") {
+			if (itemName.isEmpty()) {
 				if (maxPrice == 0) {
 					st.setInt(1, minPrice);
 				} else if (minPrice == 0) {
@@ -170,53 +145,19 @@ public class ItemDAO2 {
 					st.setInt(2, maxPrice);
 				}
 			} else {
+				itemName = "%" + itemName + "%";
 				if (maxPrice == 0) {
-					st.setString(1, itemName);
-					st.setInt(2, minPrice);
+					st.setInt(1, minPrice);
+					st.setString(2, itemName);
 				} else if (minPrice == 0) {
-					st.setString(1, itemName);
-					st.setInt(2, maxPrice);
+					st.setInt(1, maxPrice);
+					st.setString(2, itemName);
 				} else {
-					st.setString(1, itemName);
-					st.setInt(2, minPrice);
+					st.setInt(1, minPrice);
 					st.setInt(2, maxPrice);
+					st.setString(3, itemName);
 				}
 			}	
-			
-			
-//			if (maxPrice == 0) {
-//				if (itemName == "") {
-//					st.setInt(1, minPrice);
-//				} else {
-//					st.setString(1, itemName);
-//					st.setInt(2, minPrice);
-//				}
-//			} else if (minPrice == 0) {
-//				if (itemName == "") {
-//					st.setInt(1, maxPrice);
-//				} else {
-//					st.setString(1, itemName);
-//					st.setInt(2, maxPrice);
-//				}
-//			} else if (itemName != "" && maxPrice != 0 && minPrice != 0) {
-//				st.setString(1, itemName);
-//				st.setInt(2, maxPrice);
-//				st.setInt(3, minPrice);
-//			} else {
-//				st.setInt(1, maxPrice);
-//				st.setInt(2, minPrice);
-//			}
-			
-//			if (maxPrice == 0) {
-//				st.setInt(1, minPrice);
-//			} else if (minPrice == 0) {
-//				st.setInt(1, maxPrice);
-//			} else if (itemName != "") {
-//				st.setString(1, itemName);
-//			} else {
-//				st.setInt(1, minPrice);
-//				st.setInt(2, maxPrice);
-//			}
 			
 			try (// SQLの実行
 				 ResultSet rs = st.executeQuery();) {
@@ -260,4 +201,22 @@ public class ItemDAO2 {
 			throw new DAOException("レコードの操作に失敗しました。");
 		} 
 	}
+	
+	public int changePrice(int code, int price) throws DAOException {
+		String sql = "UPDATE item set price = ? where code = ?";
+		
+		try (
+			Connection con = DriverManager.getConnection(url, user, pass);
+			// PreparedStatementオブジェクトの取得
+			PreparedStatement st = con.prepareStatement(sql);) {
+			st.setInt(1, price);
+			st.setInt(2, code);
+			int rows = st.executeUpdate();
+			return rows;
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new DAOException("レコードの操作に失敗しました。");
+		}
+	}
+	
 }

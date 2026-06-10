@@ -9,6 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import la.bean.ItemBean;
 import la.dao.DAOException;
 import la.dao.ItemDAO2;
@@ -34,9 +35,14 @@ public class ItemServlet2 extends HttpServlet {
 				gotoPage(request, response, "/showItem2.jsp");
 			} 
 			// addは追加
-			else if (action.equals("add")) {
+			else if ("add".equals(action)) { //action.equals.("add")
+				//リクエストパラメータを取得
 				String name = request.getParameter("name");
+				//リクエストパラメータのデータ型を変換
+//				String priceString = request.getParameter("price");
+//				int price = Integer.parseInt(priceString);
 				int price = Integer.parseInt(request.getParameter("price"));
+				//ItemDAO.addItemメソッドを呼び出して実行s
 				dao.addItem(name, price);
 				// 追加後、全レコード表示
 				List<ItemBean> list = dao.findAll();
@@ -75,11 +81,14 @@ public class ItemServlet2 extends HttpServlet {
 					price2 = 0;
 				}
 				
-//				if (!request.getParameter("name").equals("")) {
-//					name = 
-//				}
-//				
+				name = request.getParameter("name");
+				
 				List<ItemBean>list = dao.findByPrice(name, price, price2);
+				
+				HttpSession session = request.getSession();
+				session.setAttribute("itemName", name);
+				session.setAttribute("minPrice", price);
+				session.setAttribute("maxPrice", price2);
 				
 				// Listをリクエストスコープに入れてJSPへフォーワードする
 				request.setAttribute("items", list);
@@ -87,14 +96,26 @@ public class ItemServlet2 extends HttpServlet {
 			}
 			// deleteは削除
 			else if (action.equals("delete")) {
+				//リクエストパラメータの取得
 				int code = Integer.parseInt(request.getParameter("code"));
+				//ItemDAO.deleteByPrimaryKey
 				dao.deleteByPrimaryKey(code);
 				// 削除後、全レコード表示
 				List<ItemBean> list = dao.findAll();
 				// Listをリクエストスコープに入れてJSPへフォーワードする
 				request.setAttribute("items", list);
 				gotoPage(request, response, "/showItem2.jsp");
-			} else {
+			}
+			//changeは修正
+			else if (action.equals("change")) {
+				int code = Integer.parseInt(request.getParameter("code"));
+				int price = Integer.parseInt(request.getParameter("price"));
+				dao.changePrice(code, price);
+				List<ItemBean> list = dao.findAll();
+				request.setAttribute("items", list);
+				gotoPage(request, response, "/showItem2.jsp");
+			}			
+			else {
 				request.setAttribute("message", "正しく操作してください。");
 				gotoPage(request, response, "/errInternal.jsp");
 			}
