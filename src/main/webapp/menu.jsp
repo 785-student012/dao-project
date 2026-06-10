@@ -8,3 +8,8 @@
 </c:forEach>
 
 <a href="/dao-project/CartServlet?action=show">カートを見る</a>
+
+<form action="/dao-project/shopping/ShowItemServlet?action=search" method="get">
+	<input type="keyword" name="search" value="search">
+	<button>検索</button>
+</form>
