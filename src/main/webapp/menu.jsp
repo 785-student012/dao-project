@@ -4,12 +4,14 @@
 
 <a href="/dao-project/ShowItemServlet?action=top">ようこそ</a>|
 <c:forEach items="${categories}" var="category">
-<a href="/dao-project/ShowItemServlet?action=list&code=${category.code}">${category.name}</a>|
+	<a href="/dao-project/ShowItemServlet?action=list&code=${category.code}&page=1">${category.name}</a>|
 </c:forEach>
 
 <a href="/dao-project/CartServlet?action=show">カートを見る</a>
 
-<form action="/dao-project/shopping/ShowItemServlet?action=search" method="get">
-	<input type="keyword" name="search" value="search">
+<form action="/dao-project/ShowItemServlet" method="get">
+	<input type="hidden" name="action" value="search">
+	<input type="text" name="keyword">
+	<input type="hidden" name="page" value="1">
 	<button>検索</button>
 </form>

@@ -53,11 +53,10 @@ public class ItemDAO {
         } 
     }
 
-    public List<ItemBean> findByCategory(int categoryCode)
-                                                throws DAOException {
+    public List<ItemBean> findByCategory(int categoryCode, int page) throws DAOException {
         // SQL文の作成
         String sql =
-            "SELECT * FROM item WHERE category_code = ? ORDER BY code";
+            "SELECT * FROM item WHERE category_code = ? ORDER BY code limit 10 offset ?";
 		
         try (// データベースへの接続
              Connection con = DriverManager.getConnection(url, user, pass);
@@ -65,6 +64,7 @@ public class ItemDAO {
 			 PreparedStatement st = con.prepareStatement(sql);) {
 			// カテゴリの設定
 			st.setInt(1, categoryCode);
+			st.setInt(2, ((page - 1) * 10));
 			
 			try (// SQLの実行
 			     ResultSet rs = st.executeQuery();) {
@@ -121,4 +121,97 @@ public class ItemDAO {
 			throw new DAOException("レコードの取得に失敗しました。");
         }
     }
+    public List<ItemBean> findByName(String Name, int page) throws DAOException {
+		// SQL文の作成
+		String sql = "SELECT * FROM item WHERE name like ? limit 10 offset ?";
+		
+		try (// データベースへの接続
+			Connection con = DriverManager.getConnection(url, user, pass);
+			// PreparedStatementオブジェクトの取得
+			PreparedStatement st = con.prepareStatement(sql);) {
+			// カテゴリの設定
+			st.setString(1, "%" + Name + "%");
+			st.setInt(2, ((page - 1) * 10));
+			
+			try (// SQLの実行
+				ResultSet rs = st.executeQuery();) {
+				// 結果の取得および表示
+				List<ItemBean> list = new ArrayList<ItemBean>();
+				while (rs.next()) {
+				int code = rs.getInt("code");
+				String name = rs.getString("name");
+				int price = rs.getInt("price");
+				ItemBean bean = new ItemBean(code, name, price);
+				list.add(bean);
+			}
+			// 商品一覧をListとして返す
+				return list;
+			} catch (SQLException e) {
+				e.printStackTrace();
+				throw new DAOException("レコードの取得に失敗しました。");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new DAOException("レコードの取得に失敗しました。");
+		} 
+	}
+    public int countByCategory(int categoryCode) throws DAOException {
+		// SQL文の作成
+		String sql = "SELECT count(*) FROM item WHERE category_code = ?";
+		
+		try (// データベースへの接続
+			Connection con = DriverManager.getConnection(url, user, pass);
+			// PreparedStatementオブジェクトの取得
+			PreparedStatement st = con.prepareStatement(sql);) {
+			// カテゴリの設定
+			st.setInt(1, categoryCode);
+			
+			try (// SQLの実行
+				ResultSet rs = st.executeQuery();) {
+				
+				if (rs.next()) {
+				int count = rs.getInt("count");
+				return count;
+				} else {
+					return 0;	
+				}
+			
+			} catch (SQLException e) {
+				e.printStackTrace();
+				throw new DAOException("レコードの取得に失敗しました。");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new DAOException("レコードの取得に失敗しました。");
+		} 
+	}
+    public int countByName(String Name) throws DAOException {
+		// SQL文の作成
+		String sql = "SELECT count(*) FROM item WHERE name like ?";
+		
+		try (// データベースへの接続
+			Connection con = DriverManager.getConnection(url, user, pass);
+			// PreparedStatementオブジェクトの取得
+			PreparedStatement st = con.prepareStatement(sql);) {
+			// カテゴリの設定
+			st.setString(1, "%" + Name + "%");
+			
+			try (// SQLの実行
+				ResultSet rs = st.executeQuery();) {
+				
+				if (rs.next()) {
+				int count = rs.getInt("count");
+				return count;
+				} else {
+					return 0;
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+				throw new DAOException("レコードの取得に失敗しました。");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new DAOException("レコードの取得に失敗しました。");
+		} 
+	}  
 }

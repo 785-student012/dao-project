@@ -14,6 +14,9 @@
 
 <h3>商品一覧</h3>
 
+${count}件の商品が存在しました<br>
+<br>
+
 <c:forEach items="${items}" var="item">
     <form action="/dao-project/CartServlet?action=add" method="post">
         <input type="hidden" name="item_code" value="${item.code}">
@@ -32,7 +35,18 @@
         <a href="/dao-project/ShowItemServlet?action=detail&code=${item.code}">詳細</a><br>
         <button>カートに追加</button>
     </form>
+    
 </c:forEach>
+<c:if test="${not empty categoryCode}">
+	<c:forEach begin="1" end="${maxPage}" var="pagecount">
+		<a href="/dao-project/ShowItemServlet?action=list&code=${categoryCode}&page=${pagecount}">${pagecount}</a>
+	</c:forEach>
+</c:if>
+<c:if test="${not empty name}">
+	<c:forEach begin="1" end="${maxPage}" var="pagecount">
+		<a href="/dao-project/ShowItemServlet?action=search&code=${name}&page=${pagecount}">${pagecount}</a>
+	</c:forEach>
+</c:if>
 
 </body>
 </html>

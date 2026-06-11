@@ -26,13 +26,22 @@ public class ShowItemServlet extends HttpServlet {
                 // topまたはパラメータなしの場合はトップページを表示 
                 gotoPage(request, response, "/top.jsp");
             } else if (action.equals("list")) {
+            	//DAOのインスタンス化
+            	ItemDAO dao = new ItemDAO();
             	//リクエストパラメータの取得と型変換
                 int categoryCode = Integer.parseInt(request.getParameter("code"));
-                //DAOのインスタンス化
-                ItemDAO dao = new ItemDAO();
-                List<ItemBean> list = dao.findByCategory(categoryCode);
+                int page = Integer.parseInt(request.getParameter("page"));
+                int count = dao.countByCategory(categoryCode);
+                int maxPage = count / 10;
+                if ((count % 10) > 0) {
+                	maxPage++;
+                }
+                List<ItemBean> list = dao.findByCategory(categoryCode, page);
                 // Listをリクエストスコープに入れてJSPへフォーワードする
                 request.setAttribute("items", list);
+                request.setAttribute("count", count);
+                request.setAttribute("maxPage", maxPage);
+                request.setAttribute("categoryCode", categoryCode);
                 gotoPage(request, response, "/list.jsp");
             } else if (action.equals("detail")) {
             	//リクエストパラメータの取得と型変換
@@ -43,7 +52,23 @@ public class ShowItemServlet extends HttpServlet {
                 // Listをリクエストスコープに入れてJSPへフォーワードする
                 request.setAttribute("item", list);
                 gotoPage(request, response, "/item.jsp");
-            
+            } else if (action.equals("search")) {
+            	//DAOのインスタンス化
+	            ItemDAO dao = new ItemDAO();
+            	String name = request.getParameter("keyword");
+            	int page = Integer.parseInt(request.getParameter("page"));
+                int count = dao.countByName(name);
+                int maxPage = count / 10;
+                if ((count % 10) > 0) {
+                	maxPage++;
+                }
+                List<ItemBean> list = dao.findByName(name, page);
+                // Listをリクエストスコープに入れてJSPへフォーワードする
+                request.setAttribute("items", list);
+                request.setAttribute("count", count);
+                request.setAttribute("maxPage", maxPage);
+                request.setAttribute("name", name);
+                gotoPage(request, response, "/list.jsp");
             } else {
                 request.setAttribute("message", "正しく操作してください。");
                 gotoPage(request, response, "/errInternal.jsp");
