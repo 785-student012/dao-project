@@ -12,7 +12,7 @@
 
 <form action="/dao-project/ItemServlet2" method="post">
 	検索：
-	商品名<input type="text" name="name" size="5" value="${itemName}">|価格<input type="text" name="price" size="5" value="${minPrice}">円以上<input type="text" name="price2" size="5" value="${maxPrice}">円以下の商品を
+	商品名<input type="text" name="name" size="5" value="${itemName}">|価格<input type="text" name="price" size="5" value="${price}">円以上<input type="text" name="price2" size="5" value="${price2}">円以下の商品を
 	<button>検索</button>
 	<input type="hidden" name="action" value="search">
 </form>

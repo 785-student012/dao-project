@@ -1,6 +1,7 @@
 package la.servlet;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.servlet.RequestDispatcher;
@@ -27,7 +28,6 @@ public class ItemServlet2 extends HttpServlet {
 			// モデルのDAOを生成
 			ItemDAO2 dao = new ItemDAO2();
 			// パラメータなしの場合は全レコード表示
-//			if (action == null || action.length() == 0) {
 			if (action == null || action.isEmpty()) {
 				List<ItemBean> list = dao.findAll();
 				// Listをリクエストスコープに入れてJSPへフォーワードする
@@ -39,8 +39,6 @@ public class ItemServlet2 extends HttpServlet {
 				//リクエストパラメータを取得
 				String name = request.getParameter("name");
 				//リクエストパラメータのデータ型を変換
-//				String priceString = request.getParameter("price");
-//				int price = Integer.parseInt(priceString);
 				int price = Integer.parseInt(request.getParameter("price"));
 				//ItemDAO.addItemメソッドを呼び出して実行s
 				dao.addItem(name, price);
@@ -53,11 +51,45 @@ public class ItemServlet2 extends HttpServlet {
 			// sortはソート
 			else if (action.equals("sort")) {
 				String key = request.getParameter("key");
-				List<ItemBean> list;
-				if(key.equals("price_asc")) {
-					list = dao.sortPrice(true);
+				List<ItemBean> list = new ArrayList<>();
+				
+				HttpSession session = request.getSession();
+				int price = 0;
+				int price2 = 0;
+				String name = null;
+				
+				try {
+					if (session.getAttribute("price") != null) {
+						price = (int) session.getAttribute("price");
+					} else {
+						price = 0;
+					}
+					if (session.getAttribute("price2") != null) {
+						price2 = (int) session.getAttribute("price2");
+					} else {
+						price2 = 0;
+					}
+					if (session.getAttribute("name") != null) {
+						name = (String) session.getAttribute("name");
+					} else {
+						name = null;
+					}
+				} catch (NumberFormatException e) {
+					e.printStackTrace();
+				}
+				
+				if ((name == null) && (price == 0) && (price2 == 0)) {
+					if(key.equals("price_asc")) {
+						list = dao.sortPrice(true);
+					} else {
+						list = dao.sortPrice(false);
+					}
 				} else {
-					list = dao.sortPrice(false);
+					if(key.equals("price_asc")) {
+						list = dao.sortAndFind(true, price, price2, name);
+					} else {
+						list = dao.sortAndFind(false, price, price2, name);
+					}
 				}
 				// Listをリクエストスコープに入れてJSPへフォーワードする
 				request.setAttribute("items", list);
@@ -86,9 +118,9 @@ public class ItemServlet2 extends HttpServlet {
 				List<ItemBean>list = dao.findByPrice(name, price, price2);
 				
 				HttpSession session = request.getSession();
-				session.setAttribute("itemName", name);
-				session.setAttribute("minPrice", price);
-				session.setAttribute("maxPrice", price2);
+				session.setAttribute("name", name);
+				session.setAttribute("price", price);
+				session.setAttribute("price2", price2);
 				
 				// Listをリクエストスコープに入れてJSPへフォーワードする
 				request.setAttribute("items", list);
