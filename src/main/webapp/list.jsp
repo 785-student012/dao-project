@@ -44,7 +44,7 @@ ${count}件の商品が存在しました<br>
 </c:if>
 <c:if test="${not empty name}">
 	<c:forEach begin="1" end="${maxPage}" var="pagecount">
-		<a href="/dao-project/ShowItemServlet?action=search&code=${name}&page=${pagecount}">${pagecount}</a>
+		<a href="/dao-project/ShowItemServlet?action=search&keyword=${name}&page=${pagecount}">${pagecount}</a>
 	</c:forEach>
 </c:if>
 
